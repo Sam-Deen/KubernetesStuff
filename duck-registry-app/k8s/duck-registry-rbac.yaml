@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: duck-registry-sa
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: duck-registry-pod-reader
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: duck-registry-pod-reader
+subjects:
+  - kind: ServiceAccount
+    name: duck-registry-sa
+roleRef:
+  kind: Role
+  name: duck-registry-pod-reader
+  apiGroup: rbac.authorization.k8s.io

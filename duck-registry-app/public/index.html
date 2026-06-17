@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Duck Registry Dashboard</title>
+    <link rel="stylesheet" href="/styles.css" />
+</head>
+
+<body>
+    <div class="backdrop">
+        <div class="halo"></div>
+        <div class="halo halo--secondary"></div>
+    </div>
+    <main class="shell">
+        <header class="hero">
+            <p class="eyebrow">Government Department of Duck Registration</p>
+            <h1>Duck Registry Live Board</h1>
+            <p class="subhead">Watch the registry in real time and keep tabs on the next wave of quacks.</p>
+        </header>
+
+        <section class="grid" aria-live="polite">
+            <article class="card">
+                <h2>Queued to be born</h2>
+                <p class="value" id="queued-born">--</p>
+                <p class="meta">Requests waiting for a name.</p>
+            </article>
+            <article class="card">
+                <h2>Ready for pickup</h2>
+                <p class="value" id="queued-pickup">--</p>
+                <p class="meta">Reached end-of-life and waiting.</p>
+            </article>
+            <article class="card">
+                <h2>Hatching now</h2>
+                <p class="value" id="hatching">--</p>
+                <p class="meta">In the hatchery process.</p>
+            </article>
+            <article class="card">
+                <h2>Alive ducks</h2>
+                <p class="value" id="alive">--</p>
+                <p class="meta">Currently swimming around.</p>
+            </article>
+            <article class="card card--wide">
+                <div>
+                    <h2>Service pod counts</h2>
+                    <div class="pod-grid">
+                        <div>
+                            <p class="pod-label">Hatchery</p>
+                            <p class="value" id="hatchery-pods">--</p>
+                        </div>
+                        <div>
+                            <p class="pod-label">Pickup</p>
+                            <p class="value" id="pickup-pods">--</p>
+                        </div>
+                        <div>
+                            <p class="pod-label">Funeral</p>
+                            <p class="value" id="funeral-pods">--</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mini">
+                    <p>Pending funerals</p>
+                    <p id="pending-funeral">--</p>
+                    <p>Picking up</p>
+                    <p id="picking-up">--</p>
+                    <p>Funeral in progress</p>
+                    <p id="funeral">--</p>
+                    <p>Buried</p>
+                    <p id="buried">--</p>
+                </div>
+            </article>
+        </section>
+
+        <section class="controls">
+            <div class="controls__header">
+                <h2>Hatch new ducks</h2>
+                <p>Pick a batch size and queue new ducks for registration.</p>
+            </div>
+            <div class="controls__body">
+                <div class="slider">
+                    <label for="hatch-count">Ducks to hatch</label>
+                    <input id="hatch-count" type="range" min="1" max="50" value="5" />
+                    <div class="slider__meta">
+                        <span>1</span>
+                        <span id="hatch-value">5</span>
+                        <span>50</span>
+                    </div>
+                </div>
+                <button class="primary" id="hatch-button">Queue hatch request</button>
+            </div>
+            <p class="controls__status" id="hatch-status">Ready to hatch.</p>
+        </section>
+
+        <section class="controls">
+            <div class="controls__header">
+                <h2>Automatic hatchery</h2>
+                <p>Set how often and how many eggs get queued automatically.</p>
+            </div>
+            <div class="controls__body">
+                <div class="slider">
+                    <label for="auto-hatch-interval">Frequency (seconds)</label>
+                    <input id="auto-hatch-interval" type="range" min="5" max="120" value="30" />
+                    <div class="slider__meta">
+                        <span>5</span>
+                        <span id="auto-hatch-interval-value">30</span>
+                        <span>120</span>
+                    </div>
+                </div>
+                <div class="slider">
+                    <label for="auto-hatch-batch">Eggs per cycle</label>
+                    <input id="auto-hatch-batch" type="range" min="1" max="25" value="3" />
+                    <div class="slider__meta">
+                        <span>1</span>
+                        <span id="auto-hatch-batch-value">3</span>
+                        <span>25</span>
+                    </div>
+                </div>
+                <button class="primary" id="auto-hatch-toggle">Enable auto hatch</button>
+            </div>
+            <p class="controls__status" id="auto-hatch-status">Auto hatch is off.</p>
+        </section>
+
+        <section class="charts" aria-label="Live history charts">
+            <div class="charts__header">
+                <div>
+                    <h2>Live history</h2>
+                    <p>Rolling view from the current browser session.</p>
+                </div>
+                <label class="toggle" for="toast-toggle">
+                    <input id="toast-toggle" type="checkbox" checked />
+                    <span></span>
+                    Toasts
+                </label>
+            </div>
+            <div class="chart-grid">
+                <article class="chart-panel">
+                    <div class="chart-panel__header">
+                        <h3>Worker pods</h3>
+                        <div class="legend">
+                            <span><i class="legend__swatch legend__swatch--hatchery"></i>Hatchery</span>
+                            <span><i class="legend__swatch legend__swatch--pickup"></i>Pickup</span>
+                            <span><i class="legend__swatch legend__swatch--funeral"></i>Funeral</span>
+                        </div>
+                    </div>
+                    <canvas id="pod-chart" width="900" height="300"></canvas>
+                </article>
+                <article class="chart-panel">
+                    <div class="chart-panel__header">
+                        <h3>Ducks by stage</h3>
+                        <div class="legend legend--wrap">
+                            <span><i class="legend__swatch legend__swatch--queued"></i>Queued</span>
+                            <span><i class="legend__swatch legend__swatch--hatching"></i>Hatching</span>
+                            <span><i class="legend__swatch legend__swatch--alive"></i>Alive</span>
+                            <span><i class="legend__swatch legend__swatch--ready"></i>Ready</span>
+                            <span><i class="legend__swatch legend__swatch--pickup-stage"></i>Pickup</span>
+                            <span><i class="legend__swatch legend__swatch--pending"></i>Pending funeral</span>
+                            <span><i class="legend__swatch legend__swatch--funeral-stage"></i>Funeral</span>
+                        </div>
+                    </div>
+                    <canvas id="duck-chart" width="900" height="300"></canvas>
+                </article>
+            </div>
+        </section>
+
+        <section class="footer">
+            <p id="last-updated">Last updated: --</p>
+        </section>
+    </main>
+
+    <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+    <script src="/app.js"></script>
+</body>
+
+</html>

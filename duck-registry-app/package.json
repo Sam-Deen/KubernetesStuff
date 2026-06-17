@@ -1,0 +1,17 @@
+{
+    "name": "duck-registry-app",
+    "version": "1.0.0",
+    "description": "Government Department of Duck Registration",
+    "main": "server.js",
+    "type": "commonjs",
+    "scripts": {
+        "start": "node server.js"
+    },
+    "engines": {
+        "node": ">=26"
+    },
+    "dependencies": {
+        "express": "^4.19.2",
+        "pg": "^8.12.0"
+    }
+}

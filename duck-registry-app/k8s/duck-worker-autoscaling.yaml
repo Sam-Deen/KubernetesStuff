@@ -1,0 +1,98 @@
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: duck-hatchery-autoscaler
+spec:
+  scaleTargetRef:
+    name: duck-hatchery
+  minReplicaCount: 1
+  maxReplicaCount: 8
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 30
+          policies:
+            - type: Percent
+              value: 100
+              periodSeconds: 15
+  triggers:
+    - type: postgresql
+      metadata:
+        host: postgres.default.svc.cluster.local
+        port: "5432"
+        userName: duckuser
+        passwordFromEnv: DB_PASSWORD
+        dbName: duckdb
+        sslmode: disable
+        query: "SELECT COUNT(*) FROM duck_requests WHERE status IN ('queued_for_hatch', 'hatching');"
+        targetQueryValue: "2"
+        activationTargetQueryValue: "0"
+
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: duck-pickup-autoscaler
+spec:
+  scaleTargetRef:
+    name: duck-pickup
+  pollingInterval: 5
+  cooldownPeriod: 30
+  minReplicaCount: 0
+  maxReplicaCount: 8
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 30
+          policies:
+            - type: Percent
+              value: 100
+              periodSeconds: 15
+  triggers:
+    - type: postgresql
+      metadata:
+        host: postgres.default.svc.cluster.local
+        port: "5432"
+        userName: duckuser
+        passwordFromEnv: DB_PASSWORD
+        dbName: duckdb
+        sslmode: disable
+        query: "SELECT COUNT(*) FROM duck_requests WHERE status = 'picking_up' OR (status = 'alive' AND alive_until <= NOW());"
+        targetQueryValue: "2"
+        activationTargetQueryValue: "0"
+
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: duck-funeral-autoscaler
+spec:
+  scaleTargetRef:
+    name: duck-funeral
+  pollingInterval: 5
+  cooldownPeriod: 30
+  minReplicaCount: 0
+  maxReplicaCount: 8
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 30
+          policies:
+            - type: Percent
+              value: 100
+              periodSeconds: 15
+  triggers:
+    - type: postgresql
+      metadata:
+        host: postgres.default.svc.cluster.local
+        port: "5432"
+        userName: duckuser
+        passwordFromEnv: DB_PASSWORD
+        dbName: duckdb
+        sslmode: disable
+        query: "SELECT COUNT(*) FROM duck_requests WHERE status IN ('funeral_pending', 'funeral');"
+        targetQueryValue: "2"
+        activationTargetQueryValue: "0"

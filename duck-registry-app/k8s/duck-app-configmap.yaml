@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: duck-app-config
+data:
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  PORT: "3000"
+  HATCHERY_LABEL_SELECTOR: "app=duck-hatchery"
+  PICKUP_LABEL_SELECTOR: "app=duck-pickup"
+  FUNERAL_LABEL_SELECTOR: "app=duck-funeral"
+  AUTO_HATCH_ENABLED: "false"
+  AUTO_HATCH_INTERVAL_SEC: "30"
+  AUTO_HATCH_BATCH: "3"
